@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:7
+    container_name: products_mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: products_db
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - products_network
+
+  app:
+    build: .
+    container_name: products_api
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      MONGODB_URI: mongodb://mongodb:27017/products_db
+      JWT_SECRET: your-secret-key-here
+      JWT_EXPIRES_IN: 24h
+      PORT: 3000
+    volumes:
+      - ./uploads:/app/uploads
+    depends_on:
+      - mongodb
+    networks:
+      - products_network
+
+volumes:
+  mongodb_data:
+
+networks:
+  products_network:
+    driver: bridge
